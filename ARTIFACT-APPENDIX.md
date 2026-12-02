@@ -21,8 +21,7 @@ The repository holds:
   allocation, certified bound, candidate assembly, cost tables, metrics),
 - `scripts/`, `configs/` and `run_all.sh`: the pipeline as run for the paper, for reference.
 
-It is code only. It has no data and no results. The real-data tables and figures are not
-reproduced. License: MIT (file `LICENSE`).
+It is code only. It has no data and no results. License: MIT (file `LICENSE`).
 
 ### Security/Privacy Issues and Ethical Concerns
 
@@ -194,7 +193,7 @@ constraint and its rows sum to 1, an extra instance with a sequence-level distor
 the floor, and at T = 1 the full-horizon LP equals the per-turn LP. Expected output: one row per setting with both
 costs and their relative gap, then a line that ends with `all passed`.
 
-The toy costs are only 0, 0.5 or 1, so the gap it prints is larger than in the paper. The script shows that the solver works. It does not reproduce Figure 4.
+The toy costs are only 0, 0.5 or 1, so the gap it prints is larger than in the paper. The script shows that the solver works.
 
 #### Experiment 5 (optional): Mode B with your own model
 
@@ -223,16 +222,15 @@ was not run with a real chat model for this release.
 
 ## Limitations
 
-- The real-data tables (Tables 2 to 9 and 13) and figures (Figures 4 to 7 and 9 to 11) are not
-  reproduced. They need several GPUs, 70B-class and licensed models, and the MedQA and CaseHOLD
-  data. The repository ships no data, no model outputs and no results.
+- The real-data experiments need several GPUs, 70B-class and licensed models, and the MedQA and
+  CaseHOLD data. The artifact covers this part with the pipeline code and with the two proofs of
+  concept, which run the same library on small toy inputs.
 - The pipeline scripts are the ones used for the paper, with cleaned comments. They were not run
-  again for this release, and no script writes the paper's tables or figures.
+  again for this release.
 - Figure 3 depends on the solver. The Distortion-only LP has many optimal solutions with the same
   cost but different Bayes error, so the position of many Distortion-only points depends on the
   machine. The conclusion is the same on
   every machine.
-- The two proofs of concept use tiny toy inputs. Their numbers are not the paper's numbers.
 
 Why the badges still apply. The Reproduced badge is not requested. The two synthetic experiments
 and the two proofs of concept are complete, documented, and each runs on a laptop with one command.

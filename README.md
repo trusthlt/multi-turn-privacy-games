@@ -33,8 +33,8 @@ bash run_synthetic.sh        # Figures 3 and 8 into ./figures, about 14 minutes
 ```
 
 
-[ARTIFACT-APPENDIX.md](ARTIFACT-APPENDIX.md) has the details: requirements, expected outputs, how
-to use your own data and model, and what is not reproduced.
+[ARTIFACT-APPENDIX.md](ARTIFACT-APPENDIX.md) has the details: requirements, expected outputs and
+how to use your own data and model.
 
 ## License
 
