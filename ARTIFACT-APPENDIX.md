@@ -94,22 +94,8 @@ docker run --rm multi-turn-privacy-games:main python poc/poc.py
 ```
 
 `--rm` deletes the container when the command ends. Without Docker, run `python poc/poc.py`. It
-needs no model and no network. The exit code is 0 and the output ends with this summary (the same
-with Python 3.12.3 and in the image), then one line that says where the outputs went:
-
-```
-summary over 10 evaluation sessions (uniform prior, seed 0)
-mechanism        Re-id   hit    Bayes err E[dist] cost/turn  Thm1 session bound stopped  holds
-ours              0.24  0.10   0.76+-0.02    0.76      0.57  0.72          0.61    0/10  10/10
-uniform_split     0.25  0.20   0.75+-0.02    0.75      0.57  0.72          0.61    0/10  10/10
-dp_only           0.28  0.10   0.72+-0.02    0.72      0.58  0.47          0.47    0/10  10/10
-distortion_only   0.33  0.20   0.67+-0.15    0.67      0.55  0.72          0.00    1/10  10/10
-Thm1: certified lower bound on the EXPECTED Bayes error (compare with the mean +- 95% margin).
-session bound: lower bound that holds for every single session. 'holds' counts the sessions that meet it.
-All per-session bounds hold.
-```
-
-The check to look for is "All per-session bounds hold." Other machines may differ in the last digit.
+needs no model and no network. The exit code is 0. The output ends with a summary table with one row per mechanism, and then the
+line `All per-session bounds hold.`
 
 ## Artifact Evaluation
 
@@ -119,7 +105,7 @@ The check to look for is "All per-session bounds hold." Other machines may diffe
 
 Figure 3 (Section 6.2, Appendix B.2): synthetic single-turn instances, K = 25, 12 users, 7 DP
 budgets. DP and Joint overlap. At the same utility cost, Distortion-only has a much lower Bayes
-error (about 0.44 to 0.63) than DP and Joint (0.55 to 0.88). See [Experiment 1](#experiment-1-figure-3).
+error than DP and Joint. See [Experiment 1](#experiment-1-figure-3).
 
 #### Main Result 2: The certified bounds hold
 
@@ -158,36 +144,21 @@ run `bash run_synthetic.sh` or `FIG8_ROLLOUTS=15000 bash run_synthetic.sh`. The 
 
 - Time: about 100 compute-seconds.
 
-Output: `figures/fig3_constraint_tradeoff.pdf` and `.png`. Look for these two printed lines. The
-Distortion-only range should lie clearly below the DP and Joint range of 0.55 to 0.88.
-
-```
-cost   DP[0.15,0.31]  Distortion[0.15,0.31]
-re-id  DP/Joint[0.55,0.88]  Distortion[0.44,0.63]
-```
+Output: `figures/fig3_constraint_tradeoff.pdf` and `.png`. The script prints the cost range
+and the Bayes-error range (`re-id`) of each mechanism. The Distortion-only `re-id` range should lie
+clearly below the DP and Joint range.
 
 #### Experiment 2: Figure 8
 
 - Time: about 12 compute-minutes, or about 1 minute in quick mode.
 
-Output: `figures/fig8_guarantee_validation.pdf` and `.png`, and this table (quick mode):
-
-```
-rollouts N = 15000
-validity (D^emp >= both certificates) and final-turn values:
-   K  eps |  D^emp  D^cnt  D^CPG | valid
-  10 0.25 |  0.769  0.714  0.300 | True
-  10 0.50 |  0.567  0.497  0.300 | True
-  10 1.00 |  0.311  0.300  0.300 | True
-  20 0.25 |  0.890  0.839  0.300 | True
-  20 0.50 |  0.781  0.707  0.300 | True
-  20 1.00 |  0.445  0.328  0.300 | True
-```
+Output: `figures/fig8_guarantee_validation.pdf` and `.png`. The script prints a table with one
+row per (K, eps).
 
 `D^emp` is the empirical Bayes error, `D^cnt` the guarantee of Corollary 3 and `D^CPG` the guarantee
 of Theorem 1, at the final turn. `valid` is `True` if the empirical curve stays above both
 guarantees at every turn (tolerance 0.006 for simulation noise). All six rows should end with
-`True`. With 100000 rollouts `D^emp` was 0.770, 0.565, 0.311, 0.890, 0.780 and 0.443.
+`True`.
 
 #### Experiment 3: Sequential LP proof of concept
 
@@ -203,7 +174,7 @@ M = 10, 5 calibration and 10 evaluation sessions):
 4. The budget split of `ours` comes from the calibration sessions, as in the paper.
 5. It checks every session against its per-session bound and exits with code 1 if one fails.
 
-Expected result: the summary shown in [Testing the Environment](#testing-the-environment).
+Expected result: the summary described in [Testing the Environment](#testing-the-environment).
 
 #### Experiment 4: Full-horizon LP proof of concept
 
@@ -220,31 +191,10 @@ in {0.5, 1.0, 2.5}, T in {2, 3}, M in {2, 3} candidates per turn, K = 5 and a un
 Section 6.3 and Appendix B.4. Both costs are exact. It exits with code 1 if one of four checks
 fails: the full-horizon cost is never above the sequential cost, the returned table meets the DP
 constraint and its rows sum to 1, an extra instance with a sequence-level distortion floor meets
-the floor, and at T = 1 the full-horizon LP equals the per-turn LP. Expected output:
+the floor, and at T = 1 the full-horizon LP equals the per-turn LP. Expected output: one row per setting with both
+costs and their relative gap, then a line that ends with `all passed`.
 
-```
-Full-horizon LP vs sequential LP (eps_T / T per turn), toy bundle, K=5, uniform prior, no distortion floor, seed 0
-eps_T  T  M  M^T    C_seq   C_full  rel gap BayesErr seq BayesErr full
-  0.5  2  2    4   1.5503   1.5020    3.21%       0.7611        0.7510
-  0.5  2  3    9   1.5308   1.4578    5.01%       0.7519        0.7289
-  0.5  3  2    8   2.3501   2.2530    4.31%       0.7702        0.7510
-  0.5  3  3   27   2.3280   2.2146    5.12%       0.7638        0.7382
-  1.0  2  2    4   1.5020   1.4152    6.14%       0.7205        0.7076
-  1.0  2  3    9   1.4578   1.3087   11.39%       0.6967        0.6543
-  1.0  3  2    8   2.3009   2.1227    8.39%       0.7397        0.7076
-  1.0  3  3   27   2.2527   2.0334   10.78%       0.7239        0.6778
-  2.5  2  2    4   1.3782   1.2607    9.32%       0.6029        0.6303
-  2.5  2  3    9   1.2371   0.9692   27.64%       0.5032        0.4846
-  2.5  3  2    8   2.1635   1.8910   14.41%       0.6496        0.6303
-  2.5  3  3   27   2.0181   1.5162   33.11%       0.5878        0.3581
-mean relative gap per eps_T: 0.5: 4.41%, 1.0: 9.18%, 2.5: 21.12%
-floor instance (eps_T=2.5, T=3, M=3, d_m_total=0.40): cost 1.5478 (no floor 1.5162), adversary distortion 0.4000
-checks (C_full <= C_seq, DP and row sums, floor met, T=1 equals per-turn): all passed
-```
-
-The gaps here (about 4%, 9% and 21% on average) are much larger than in the paper (about 0.3%, 1%
-and 3%). The toy costs are only 0, 0.5 or 1, and every candidate is built to be cheap for exactly
-one secret. The script shows that the solver works. It does not reproduce Figure 4.
+The toy costs are only 0, 0.5 or 1, so the gap it prints is larger than in the paper. The script shows that the solver works. It does not reproduce Figure 4.
 
 #### Experiment 5 (optional): Mode B with your own model
 
@@ -280,8 +230,8 @@ was not run with a real chat model for this release.
   again for this release, and no script writes the paper's tables or figures.
 - Figure 3 depends on the solver. The Distortion-only LP has many optimal solutions with the same
   cost but different Bayes error, so the position of many Distortion-only points depends on the
-  machine. Their Bayes error spans 0.44 to 0.63 on Linux x86_64, 0.43 to 0.61 on Linux aarch64 and
-  0.43 to 0.62 in the published figure. The conclusion is the same.
+  machine. The conclusion is the same on
+  every machine.
 - The two proofs of concept use tiny toy inputs. Their numbers are not the paper's numbers.
 
 Why the badges still apply. The Reproduced badge is not requested. The two synthetic experiments
