@@ -32,8 +32,6 @@ python poc/full_horizon.py   # full-horizon LP against the sequential LP, under 
 bash run_synthetic.sh        # Figures 3 and 8 into ./figures, about 14 minutes
 ```
 
-None of these needs a dataset, a model or a GPU. `FIG8_ROLLOUTS=15000 bash run_synthetic.sh` is a
-quick mode of about 3 minutes.
 
 [ARTIFACT-APPENDIX.md](ARTIFACT-APPENDIX.md) has the details: requirements, expected outputs, how
 to use your own data and model, and what is not reproduced.
