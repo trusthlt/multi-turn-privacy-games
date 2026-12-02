@@ -1,0 +1,31 @@
+# Five legal areas used as the secret categories (paper App. C.1).
+description: CaseHOLD, 5 legal areas (flat scheme)
+categories:
+  - criminal
+  - civil_procedure
+  - contracts
+  - torts
+  - constitutional
+synonyms:
+  criminal law: criminal
+  criminal procedure: criminal
+  contract: contracts
+  contract law: contracts
+  tort: torts
+  tort law: torts
+  constitutional law: constitutional
+# Pool vocabulary filter (filter 5 of paper Table 11). A pool candidate containing any
+# term of any category is dropped. Matching is case-insensitive on whole words
+# ('_' and '-' count as spaces); a trailing '*' matches any word ending
+# (contract* -> contract, contracts, contractual). The category name itself is
+# always added automatically.
+# These lists hold the name and obvious
+# derived forms. "tort*" is not used because it would also match "torture";
+# the tort forms are listed one by one. Check the drop log of the pool build
+# before freezing the pool.
+forbidden_terms:
+  criminal: [criminal*, criminally]
+  civil_procedure: [civil procedure, procedural]
+  contracts: [contract*]
+  torts: [tort, torts, tortious, tortiously, tortfeasor*]
+  constitutional: [constitution*, unconstitutional*]

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+
+# virtual environments
+.venv/
+venv/
+env/
+
+# generated outputs
+figures/
+outputs/
+cache/
+
+# OS files
+.DS_Store
+
+# pipeline
+/data/
+/configs/generated/
+pipeline.env
+*.tmp

@@ -1,0 +1,75 @@
+# Sweep description. scripts/sweeps.py reads this file, writes one
+# resolved config per sweep cell under `output_dir` and a shell file with the ordered
+# command lines (05, 06, 07, 08 per config, then 09). It runs nothing itself.
+#
+# Every sweep is applied to every base (or to its own `bases`). A cell is
+#   base config + `set` + one point of the `grid` (cartesian product) + one `W0`.
+# W0 gives the prior [W0, (1 - W0)/(K - 1), ...]; W0 = 1/K is written as `uniform`.
+# `set_if_skewed` (a dict like `set`) is applied only to W0 cells with W0 != 1/K.
+# `tiers: first`: the cell's 07 runs only the first text-adversary tier (--tiers <short>,
+# on GPU_ATK); the base runs of run_all.sh run every tier.
+# Cells that resolve to the same config (same run name and hash) are written once.
+# The base runs (every `bases` config, as written) are known in advance: run_all.sh
+# makes them (also medqa_k10.yaml, which needs no sweep), so a cell identical to a
+# base run is skipped. A cell that resolves to a base run but adds mechanisms keeps
+# the base seeds.
+# `mechanisms` is not hashed: a cell that resolves to an earlier run but lists new
+# mechanisms (e.g. `ablation`) runs only those on the same run directory, then 08.
+#
+# The data artifacts (sessions, frozen pool and its subsets 500/1000, cached answers,
+# reference answers) must exist: run run_all.sh for each base first.
+output_dir: configs/generated
+commands_file: configs/generated/commands.sh
+backend_args: []            # extra flags for 05/06/07, e.g. [--backend, mock]
+seeds: [0]                  # release seeds of every new sweep run (not hashed; the base runs keep theirs)
+
+bases:
+  - config: configs/medqa_k5.yaml
+    scheme: configs/labels/medqa_hierarchical.yaml
+  - config: configs/casehold_k5.yaml
+    scheme: configs/labels/casehold_areas.yaml
+
+# Scope: only what the paper reports. `mechanisms` is not hashed, so restricting it
+# does not change run names.
+sweeps:
+  - name: m_pool              # candidate set size x pool size (MedQA only)
+    tiers: first              # 07 runs only the first text-adversary tier (GPU_ATK)
+    bases:
+      - config: configs/medqa_k5.yaml
+        scheme: configs/labels/medqa_hierarchical.yaml
+    set:
+      mechanisms: [ours]
+    grid:
+      M: [25, 50, 100, 200]
+      pool_size: [500, 1000, 2000]
+  - name: eps                 # total privacy budget
+    tiers: first
+    set:
+      mechanisms: [ours, dp_only]
+    grid:
+      eps_total: [0.5, 1.0, 1.5, 2.5, 4.0, 8.0]
+  - name: prior               # prior skew (MedQA only)
+    tiers: first
+    bases:
+      - config: configs/medqa_k5.yaml
+        scheme: configs/labels/medqa_hierarchical.yaml
+    set:
+      mechanisms: [ours, dp_only, distortion_only]
+    W0: [0.2, 0.3, 0.4, 0.5]
+    set_if_skewed:            # paper: at a skewed prior the floor is 0.95 x the ceiling at that prior
+      d_m_ceiling_fraction: 0.95
+  - name: public_reference    # public-reference scoring
+    tiers: first
+    set:
+      scoring_mode: public_reference
+      mechanisms: [ours, eps0_generic]
+  - name: floor               # distortion floor d_m (0.53 = the matched point of the main table, row
+    tiers: first              # "Seq. LP, floor 0.53"; 0.58 = the center cell, already made by the base run)
+    set:
+      mechanisms: [ours, distortion_only]
+    grid:
+      d_m: [0.15, 0.30, 0.45, 0.53, 0.58]
+  - name: ablation            # no-posterior ablation on the center cell (same run directory)
+    tiers: first
+    set:
+      mechanisms: [ours, uniform_split, nop_uniform_split, nop_optimized]

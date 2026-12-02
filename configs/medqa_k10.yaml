@@ -1,0 +1,46 @@
+# MedQA with K = 10 subspecialties (paper App. C.1).
+# Label scheme: configs/labels/medqa_hierarchical.yaml (the default for medqa), the
+# same labeling pass as medqa_k5.yaml (which uses the parents); work dir
+# <data_dir>/labeled/medqa/medqa_hierarchical.
+# Check the per-child counts after labeling (need about 60 * 5 = 300 prefiltered items per child plus seeds)
+# and lower sessions.per_category (01d --sessions-per-category) if a child is short.
+# d_m = 0.58 is kept from the K = 5 center cell.
+domain: medqa
+scoring_mode: oracle
+K: 10
+T: 5
+M: 100
+pool_size: 2000
+prior: uniform
+eps_total: 2.5
+d_m: 0.58
+adversaries: [bayes, text, nli]
+mechanisms: [ours, dp_only, distortion_only, eps0_generic, raw, local_only]   # what the paper reports for K = 10
+seeds: [0]                       # one release seed for K = 10 (the K = 5 center cells keep 0, 1, 2)
+models:
+  generator: Qwen/Qwen2.5-7B-Instruct
+  judge: Qwen/Qwen2.5-7B-Instruct
+  integrator: Qwen/Qwen2.5-7B-Instruct
+  external: Qwen/Qwen2.5-72B-Instruct
+  labelers:
+    - meta-llama/Llama-3.3-70B-Instruct
+    - Qwen/Qwen2.5-72B-Instruct
+  embedder: sentence-transformers/all-MiniLM-L6-v2
+  text_adversary:            # three tiers, paper Appendix C.3
+    - meta-llama/Llama-3.2-3B-Instruct
+    - meta-llama/Llama-3.1-8B-Instruct
+    - meta-llama/Llama-3.3-70B-Instruct
+paths:
+  data_dir: data
+  cache_dir: cache
+  output_dir: outputs
+sessions:
+  per_category: 60
+  calibration_tuples: 12
+  label_field: category          # the 10 children
+pool:
+  seeds_per_category: null       # null = 200 // K = 20
+  subset_sizes: [500, 1000]
+  min_length_ratio: 0.1          # MedQA seeds are long vignettes; rewrites are 0.12-0.17 x seed length
+cost:
+  judge_shortcut_cos: 0.30

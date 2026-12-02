@@ -1,0 +1,46 @@
+# MedQA center cell: K = 5 specialties, M = 100, pool 2000,
+# eps_T = 2.5, d_m = 0.58, uniform prior, oracle scoring.
+# Label scheme: configs/labels/medqa_hierarchical.yaml (the default for medqa): the
+# labelers pick among the ten subspecialties and the specialty (parent) is derived, so
+# K = 5 and K = 10 share the labeled items (paper App. C.1). sessions.label_field =
+# parent_category: the K = 5 secrets are the five parents. Work dir:
+# <data_dir>/labeled/medqa/medqa_hierarchical__parent (privseq.layout.work_dir_name).
+domain: medqa
+scoring_mode: oracle
+K: 5
+T: 5
+M: 100
+pool_size: 2000
+prior: uniform
+eps_total: 2.5
+d_m: 0.58
+adversaries: [bayes, text, nli]   # bayes = formal posterior (always computed), text = Llama tiers, nli = DeBERTa zero-shot
+mechanisms: [ours, uniform_split, dp_only, distortion_only, eps0_generic, utility_only, uniform_random, raw, local_only, redaction, paraphrase]
+seeds: [0, 1, 2]
+models:
+  generator: Qwen/Qwen2.5-7B-Instruct
+  judge: Qwen/Qwen2.5-7B-Instruct
+  integrator: Qwen/Qwen2.5-7B-Instruct
+  external: Qwen/Qwen2.5-72B-Instruct
+  labelers:
+    - meta-llama/Llama-3.3-70B-Instruct
+    - Qwen/Qwen2.5-72B-Instruct
+  embedder: sentence-transformers/all-MiniLM-L6-v2
+  text_adversary:            # three tiers, paper Appendix C.3 (run_all.sh runs 07 on GPU_70B with TP_70B)
+    - meta-llama/Llama-3.2-3B-Instruct
+    - meta-llama/Llama-3.1-8B-Instruct
+    - meta-llama/Llama-3.3-70B-Instruct
+paths:
+  data_dir: data
+  cache_dir: cache
+  output_dir: outputs
+sessions:
+  per_category: 60
+  calibration_tuples: 12
+  label_field: parent_category   # the 5 specialties (parents of the hierarchical scheme)
+pool:
+  seeds_per_category: null       # null = 200 // K = 40
+  subset_sizes: [500, 1000]
+  min_length_ratio: 0.1          # MedQA seeds are long vignettes; rewrites are 0.12-0.17 x seed length
+cost:
+  judge_shortcut_cos: 0.30

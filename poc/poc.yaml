@@ -1,0 +1,34 @@
+# Settings of the proof of concept (poc/poc.py).
+# Every key can be overridden by an environment variable PRIVSEQ_<KEY in upper case>,
+# for example PRIVSEQ_EPS_TOTAL=2.0 or PRIVSEQ_MECHANISMS="[ours, dp_only]".
+# Input paths are relative to the folder of this file. out_dir and cache_dir are
+# relative to the current directory.
+
+# ---- both modes
+K: 5                    # number of secret categories (must match the inputs)
+T: 3                    # turns per session
+M: 10                   # public candidates offered per turn
+eps_total: 1.5          # total DP budget over the T turns
+d_m_fraction: 0.9       # distortion floor d_m = this fraction of the prior's ceiling, rounded down
+mechanisms: [ours, uniform_split, dp_only, distortion_only]
+calibration_sessions: 5 # the first N sessions calibrate the budget split of 'ours'; the rest are evaluated
+seed: 0                 # release seed and assembly seed
+trace: ours             # mechanism whose per-session traces are printed
+out_dir: outputs/poc    # trajectories (JSON + NPZ) and summary.json go here
+
+# ---- mode A (default): toy bundle, no model
+bundle: toy_bundle.json
+
+# ---- mode B (--llm): your own model
+sample: example_sessions.jsonl          # sessions: session_id, category, turns (private texts)
+public_pool: example_public_pool.jsonl  # public candidates: text, kind, topic
+reference_questions: example_reference.jsonl  # public reference questions: category, text
+categories: null        # K category names in index order; null = order of first appearance in `sample`
+backend: openai         # openai (any OpenAI-compatible server), vllm (local model) or mock (fake answers)
+base_url: http://localhost:8000/v1   # endpoint root for backend openai
+api_key_env: OPENAI_API_KEY          # NAME of the variable that holds the key; null = send no key
+model: null             # model name at the endpoint, or a local path or hub id for vllm
+embedder: sentence-transformers/all-MiniLM-L6-v2   # name or local path; 'hash' = fake embedder, no download
+device: cpu             # device of the embedder (cpu, cuda, cuda:0)
+cache_dir: cache/poc    # LLM answers and embeddings are cached here
+request_timeout: 60     # seconds per HTTP request (backend openai)

@@ -1,0 +1,51 @@
+# Extra redaction terms for the `redaction` baseline, CaseHOLD (privseq/mechanisms/heuristic.py).
+# Added to the category names and the forbidden_terms of the label scheme.
+# One term per line; matching is case-insensitive on whole words, '_' '-' '/' count
+# as spaces, a trailing '*' lets the last word continue (prosecut* -> prosecutor, prosecution).
+# Obvious words that name or strongly
+# point to one of the five areas (criminal, civil procedure, contracts, torts,
+# constitutional). "tort*" is not used (it would match "torture"). Not tuned on data.
+# criminal
+prosecut*
+indict*
+convict*
+sentencing
+felony
+felonies
+misdemeanor*
+guilty
+plea
+murder
+homicide
+# civil procedure
+jurisdiction*
+summary judgment
+motion to dismiss
+venue
+pleading*
+res judicata
+class action
+removal
+# contracts
+breach of contract
+agreement*
+warranty
+warranties
+promissory
+contractor*
+# torts
+negligen*
+malpractice
+defamation
+nuisance
+trespass
+personal injury
+strict liability
+# constitutional
+amendment*
+due process
+equal protection
+free speech
+search and seizure
+first amendment
+fourth amendment

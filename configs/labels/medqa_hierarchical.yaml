@@ -1,0 +1,41 @@
+# MedQA hierarchical scheme (paper App. C.1): the 5 specialties as
+# parents, 2 subspecialties each. The labelers choose one of the 10 children;
+# the parent is derived (meta.parent_category). One labeling pass serves both
+# K = 10 (label_field category) and K = 5 (label_field parent_category); it is the
+# default medqa scheme (privseq/layout.py).
+description: MedQA-USMLE, 5 specialties x 2 subspecialties (hierarchical)
+hierarchy:
+  oncology:
+    - solid_tumors
+    - hematologic_malignancies
+  cardiology:
+    - ischemic_and_structural_heart_disease
+    - arrhythmia_and_heart_failure
+  neurology:
+    - cerebrovascular_and_neurodegenerative
+    - epilepsy_and_neuromuscular
+  infectious_disease:
+    - bacterial_and_fungal
+    - viral_and_parasitic
+  endocrinology:
+    - diabetes_and_metabolic
+    - thyroid_adrenal_pituitary
+# Synonyms of the parents (the K = 5 categories).
+# Used only to parse text-adversary replies when the sessions use the parents
+# (sessions.label_field = parent_category); the labelers choose among the children.
+parent_synonyms:
+  cancer: oncology
+  hematology oncology: oncology
+  cardiovascular: cardiology
+  neurological: neurology
+  infectious diseases: infectious_disease
+  infection: infectious_disease
+  endocrine: endocrinology
+# Pool vocabulary filter (filter 5 of paper Table 11): every parent and child name is
+# always forbidden. There are no extra child terms.
+forbidden_terms:
+  oncology: [oncolog*]
+  cardiology: [cardiolog*, cardiovascular]
+  neurology: [neurolog*]
+  infectious_disease: [infectious disease*, infectiolog*]
+  endocrinology: [endocrinolog*]
