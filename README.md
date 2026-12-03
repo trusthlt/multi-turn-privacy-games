@@ -36,6 +36,19 @@ bash run_synthetic.sh        # Figures 3 and 8 into ./figures, about 14 minutes
 [ARTIFACT-APPENDIX.md](ARTIFACT-APPENDIX.md) has the details: requirements, expected outputs and
 how to use your own data and model.
 
+## Citation
+
+```bibtex
+@article{mohammadi2027private,
+  title   = {Private in Isolation, Revealing in Sequence: Privacy Games for Multi-Turn LLM Prompts},
+  author  = {Mohammadi, Ahmad and Habernal, Ivan},
+  journal = {Proceedings on Privacy Enhancing Technologies},
+  volume  = {2027},
+  number  = {2},
+  year    = {2027}
+}
+```
+
 ## License
 
 MIT, see `LICENSE`.
